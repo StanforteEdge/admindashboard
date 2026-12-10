@@ -18,12 +18,12 @@
 
 <div class="bg-background grid min-h-svh lg:grid-cols-2">
 	<!-- Left: Desktop Visual Panel -->
-	<aside class="hidden p-4 lg:flex">
+	<aside class="hidden min-h-svh lg:flex">
 		<div
-			class="border-border/60 relative flex flex-1 flex-col justify-between overflow-hidden rounded-2xl border bg-neutral-950"
+			class="relative flex flex-1 flex-col justify-between overflow-hidden bg-neutral-950"
 		>
 			<img
-				src="/images/login-visual.jpg"
+				src="/images/login-visual.png"
 				alt=""
 				class="absolute inset-0 size-full object-cover"
 				decoding="async"
