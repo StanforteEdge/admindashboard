@@ -2,6 +2,7 @@
 	import { toast } from 'svelte-sonner';
 	import KpiCard from '#lib/components/admin/KpiCard.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
+	import ReadableDetails from '#lib/components/admin/ReadableDetails.svelte';
 	import StatusBadge from '#lib/components/admin/StatusBadge.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -47,7 +48,7 @@
 					return {
 						name: k,
 						status: String(obj.status ?? obj.Status ?? 'OK'),
-						detail: String(obj.message ?? obj.detail ?? JSON.stringify(obj)),
+						detail: String(obj.message ?? obj.detail ?? obj.description ?? ''),
 						colour: String(obj.colour ?? ''),
 						checkedAt: String(obj.checkedAt ?? '')
 					};
@@ -151,12 +152,7 @@
 					<StatusBadge label={overallStatus} tone={overallTone} />
 				</div>
 				{#if checksList.length === 0}
-					<pre
-						class="bg-muted/50 max-h-80 overflow-auto rounded-lg p-3 font-mono text-xs">{JSON.stringify(
-							health,
-							null,
-							2
-						)}</pre>
+					<ReadableDetails data={health} emptyText="No diagnostic details reported." />
 				{:else}
 					<div class="space-y-2.5">
 						{#each checksList as item (item.name)}
@@ -224,13 +220,8 @@
 
 				{#if lastBaseResult}
 					<div class="surface-card rounded-xl p-4">
-						<p class="text-foreground mb-2 text-xs font-semibold">Latest Operation Response</p>
-						<pre
-							class="bg-muted/50 max-h-48 overflow-auto rounded-lg p-2.5 font-mono text-[11px]">{JSON.stringify(
-								lastBaseResult,
-								null,
-								2
-							)}</pre>
+						<p class="text-foreground mb-2 text-xs font-medium">Latest Operation Result</p>
+						<ReadableDetails data={lastBaseResult} compact={true} />
 					</div>
 				{/if}
 			</div>

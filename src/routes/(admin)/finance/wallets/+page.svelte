@@ -5,6 +5,7 @@
 	import DonutBreakdownChart from '#lib/components/admin/DonutBreakdownChart.svelte';
 	import KpiCard from '#lib/components/admin/KpiCard.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
+	import ReadableDetails from '#lib/components/admin/ReadableDetails.svelte';
 	import StatusBadge from '#lib/components/admin/StatusBadge.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -219,12 +220,7 @@
 						</Button>
 					</div>
 					{#if amAccountResult}
-						<pre
-							class="bg-muted/50 max-h-28 overflow-auto rounded p-2 font-mono text-[10px]">{JSON.stringify(
-								amAccountResult,
-								null,
-								2
-							)}</pre>
+						<ReadableDetails data={amAccountResult} compact={true} />
 					{/if}
 				</form>
 
@@ -255,12 +251,7 @@
 						</Button>
 					</div>
 					{#if amQueryResult}
-						<pre
-							class="bg-muted/50 max-h-28 overflow-auto rounded p-2 font-mono text-[10px]">{JSON.stringify(
-								amQueryResult,
-								null,
-								2
-							)}</pre>
+						<ReadableDetails data={amQueryResult} compact={true} />
 					{/if}
 				</form>
 			</div>

@@ -4,6 +4,7 @@
 	import DonutBreakdownChart from '#lib/components/admin/DonutBreakdownChart.svelte';
 	import KpiCard from '#lib/components/admin/KpiCard.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
+	import ReadableDetails from '#lib/components/admin/ReadableDetails.svelte';
 	import StatusBadge from '#lib/components/admin/StatusBadge.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -54,7 +55,7 @@
 		}
 	});
 
-	let failureModal = $state<{ open: boolean; text: string }>({ open: false, text: '' });
+	let failureModal = $state<{ open: boolean; data: unknown }>({ open: false, data: null });
 
 	function field(obj: Record<string, unknown>, ...keys: string[]): string {
 		for (const k of keys) {
@@ -84,7 +85,7 @@
 			const res = await getMessageFailureReason({ kind, id });
 			failureModal = {
 				open: true,
-				text: typeof res === 'string' ? res : JSON.stringify(res, null, 2)
+				data: res
 			};
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : 'Unable to fetch failure reason');
@@ -329,9 +330,7 @@
 
 <Dialog.Root open={failureModal.open} onOpenChange={(o) => (failureModal.open = o)}>
 	<Dialog.Content class="sm:max-w-lg">
-		<Dialog.Header><Dialog.Title>Delivery Failure Diagnostics</Dialog.Title></Dialog.Header>
-		<pre
-			class="bg-muted/50 max-h-72 overflow-auto rounded-lg p-3 font-mono text-xs">{failureModal.text ||
-				'No failure reason recorded.'}</pre>
+		<Dialog.Header><Dialog.Title>Delivery Failure Details</Dialog.Title></Dialog.Header>
+		<ReadableDetails data={failureModal.data} emptyText="No failure reason recorded." />
 	</Dialog.Content>
 </Dialog.Root>

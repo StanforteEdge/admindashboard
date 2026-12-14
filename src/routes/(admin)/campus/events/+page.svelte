@@ -3,6 +3,7 @@
 	import BarComparisonChart from '#lib/components/admin/BarComparisonChart.svelte';
 	import KpiCard from '#lib/components/admin/KpiCard.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
+	import ReadableDetails from '#lib/components/admin/ReadableDetails.svelte';
 	import StatusBadge from '#lib/components/admin/StatusBadge.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -160,12 +161,9 @@
 				</Button>
 			</form>
 			{#if ticketResult}
-				<pre
-					class="bg-muted/50 mt-3 max-h-40 overflow-auto rounded p-2.5 font-mono text-[11px]">{JSON.stringify(
-						ticketResult,
-						null,
-						2
-					)}</pre>
+				<div class="mt-3">
+					<ReadableDetails data={ticketResult} compact={true} />
+				</div>
 			{/if}
 		</div>
 

@@ -51,12 +51,34 @@ export const getOrdersOverview = query(
 	}
 );
 
-export const getOrderDetail = query(vObj({ orderId: vStr({ min: 1 }) }), async ({ orderId }) => {
-	requireAdmin();
-	return facityFetch<Record<string, unknown>>('/api/Order/GetOrder', {
-		query: { orderId }
-	});
-});
+export const getOrderDetail = query(
+	vObj({ orderId: vStr({ min: 1 }), fallbackId: vOpt(vStr()) }),
+	async ({ orderId, fallbackId }) => {
+		requireAdmin();
+		const isEmptyOrder = (res: Record<string, unknown> | null | undefined) => {
+			if (!res || typeof res !== 'object') return true;
+			const id = pickStr(res, 'Id', 'id');
+			const code = pickStr(res, 'OrderId', 'orderId');
+			const total = pickNum(res, 'TotalAmount', 'totalAmount');
+			return (!id || id === '00000000-0000-0000-0000-000000000000') && !code && total === 0;
+		};
+
+		const primary = await facityFetch<Record<string, unknown>>('/api/Order/GetOrder', {
+			query: { orderId }
+		});
+		if (!isEmptyOrder(primary) || !fallbackId || fallbackId === orderId) {
+			return primary;
+		}
+		try {
+			const fallback = await facityFetch<Record<string, unknown>>('/api/Order/GetOrder', {
+				query: { orderId: fallbackId }
+			});
+			return isEmptyOrder(fallback) ? primary : fallback;
+		} catch {
+			return primary;
+		}
+	}
+);
 
 export const orderTransitionAction = command(
 	vObj({

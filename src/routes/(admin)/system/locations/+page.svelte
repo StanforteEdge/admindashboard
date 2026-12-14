@@ -148,12 +148,7 @@
 		onRefresh={() => dataQuery.refresh()}
 	>
 		{#snippet actions()}
-			<Button
-				variant="outline"
-				size="sm"
-				class="btn-press"
-				onclick={() => openCreate('country')}
-			>
+			<Button variant="outline" size="sm" class="btn-press" onclick={() => openCreate('country')}>
 				Add Country
 			</Button>
 			<Button variant="outline" size="sm" class="btn-press" onclick={() => openCreate('state')}>

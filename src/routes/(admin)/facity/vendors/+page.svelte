@@ -4,6 +4,7 @@
 	import CopyButton from '#lib/components/admin/CopyButton.svelte';
 	import KpiCard from '#lib/components/admin/KpiCard.svelte';
 	import PageHeader from '#lib/components/admin/PageHeader.svelte';
+	import ReadableDetails from '#lib/components/admin/ReadableDetails.svelte';
 	import SecretRevealDialog from '#lib/components/admin/SecretRevealDialog.svelte';
 	import StatusBadge from '#lib/components/admin/StatusBadge.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -39,14 +40,36 @@
 	const vendors = $derived(overview.current?.vendors ?? []);
 	const filteredVendors = $derived.by(() => {
 		const term = vendorSearch.trim().toLowerCase();
-		return vendors.filter((vendor) => {
-			const text = [s(vendor, 'businessName', 'name'), s(vendor, 'schoolName', 'school'), s(vendor, 'contactName'), s(vendor, 'contactEmail', 'email'), s(vendor, 'contactPhone', 'phone'), s(vendor, 'id', 'vendorId')].join(' ').toLowerCase();
-			const activeValue = vendor.IsActive ?? vendor.isActive ?? vendor.Active ?? vendor.active;
-			const active = activeValue === undefined ? true : activeValue === true || activeValue === 1 || String(activeValue).toLowerCase() === 'true';
-			return (!term || text.includes(term)) && (vendorStatus === 'all' || (vendorStatus === 'active' ? active : !active));
-		}).sort((a, b) => vendorSort === 'name'
-			? s(a, 'businessName', 'name').localeCompare(s(b, 'businessName', 'name'))
-			: Number(s(b, 'minimumSettlementAmount') || 0) - Number(s(a, 'minimumSettlementAmount') || 0));
+		return vendors
+			.filter((vendor) => {
+				const text = [
+					s(vendor, 'businessName', 'name'),
+					s(vendor, 'schoolName', 'school'),
+					s(vendor, 'contactName'),
+					s(vendor, 'contactEmail', 'email'),
+					s(vendor, 'contactPhone', 'phone'),
+					s(vendor, 'id', 'vendorId')
+				]
+					.join(' ')
+					.toLowerCase();
+				const activeValue = vendor.IsActive ?? vendor.isActive ?? vendor.Active ?? vendor.active;
+				const active =
+					activeValue === undefined
+						? true
+						: activeValue === true ||
+							activeValue === 1 ||
+							String(activeValue).toLowerCase() === 'true';
+				return (
+					(!term || text.includes(term)) &&
+					(vendorStatus === 'all' || (vendorStatus === 'active' ? active : !active))
+				);
+			})
+			.sort((a, b) =>
+				vendorSort === 'name'
+					? s(a, 'businessName', 'name').localeCompare(s(b, 'businessName', 'name'))
+					: Number(s(b, 'minimumSettlementAmount') || 0) -
+						Number(s(a, 'minimumSettlementAmount') || 0)
+			);
 	});
 	const secondarySchools = $derived(overview.current?.secondarySchools ?? []);
 	const allSchools = $derived(overview.current?.schools ?? []);
@@ -407,21 +430,42 @@
 			<div class="surface-card flex flex-wrap items-end gap-3 rounded-xl p-4">
 				<div class="min-w-56 flex-1 space-y-1">
 					<Label for="vendor-search" class="text-xs">Search vendors</Label>
-					<Input id="vendor-search" bind:value={vendorSearch} placeholder="Business, contact, email, phone or ID..." class="h-8 text-xs" />
+					<Input
+						id="vendor-search"
+						bind:value={vendorSearch}
+						placeholder="Business, contact, email, phone or ID..."
+						class="h-8 text-xs"
+					/>
 				</div>
 				<div class="space-y-1">
 					<Label for="vendor-status" class="text-xs">Status</Label>
-					<select id="vendor-status" bind:value={vendorStatus} class="border-input bg-background h-8 rounded-md border px-2.5 text-xs">
-						<option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option>
+					<select
+						id="vendor-status"
+						bind:value={vendorStatus}
+						class="border-input bg-background h-8 rounded-md border px-2.5 text-xs"
+					>
+						<option value="all">All statuses</option><option value="active">Active</option><option
+							value="inactive"
+						>
+							Inactive
+						</option>
 					</select>
 				</div>
 				<div class="space-y-1">
 					<Label for="vendor-sort" class="text-xs">Sort by</Label>
-					<select id="vendor-sort" bind:value={vendorSort} class="border-input bg-background h-8 rounded-md border px-2.5 text-xs">
-						<option value="name">Business name</option><option value="settlement">Minimum settlement</option>
+					<select
+						id="vendor-sort"
+						bind:value={vendorSort}
+						class="border-input bg-background h-8 rounded-md border px-2.5 text-xs"
+					>
+						<option value="name">Business name</option><option value="settlement">
+							Minimum settlement
+						</option>
 					</select>
 				</div>
-				<p class="text-muted-foreground text-xs">{filteredVendors.length} of {vendors.length} vendors</p>
+				<p class="text-muted-foreground text-xs">
+					{filteredVendors.length} of {vendors.length} vendors
+				</p>
 			</div>
 
 			<div class="grid gap-4 lg:grid-cols-12">
@@ -676,11 +720,10 @@
 				</div>
 
 				{#if offlineTerminals.length === 0}
-					<pre class="bg-muted/50 overflow-auto rounded-lg p-3 font-mono text-xs">{JSON.stringify(
-							offlineAuth,
-							null,
-							2
-						)}</pre>
+					<ReadableDetails
+						data={offlineAuth}
+						emptyText="No offline terminals currently authorized."
+					/>
 				{:else}
 					<div class="space-y-2">
 						{#each offlineTerminals as term (s(term, 'terminalId', 'id'))}
