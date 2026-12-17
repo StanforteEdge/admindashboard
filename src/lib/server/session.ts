@@ -40,7 +40,8 @@ function fromBase64Url(str: string): Uint8Array | null {
 }
 
 async function deriveCryptoKey(secretOverride?: string): Promise<CryptoKey> {
-	let secret = secretOverride ?? SESSION_SECRET;
+	let secret =
+		secretOverride ?? (SESSION_SECRET || process.env.SESSION_SECRET?.trim() || undefined);
 	if (!secret) {
 		if (!dev && !secretOverride) {
 			throw new Error('SESSION_SECRET environment variable must be configured in production.');

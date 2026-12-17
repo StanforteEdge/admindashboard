@@ -79,20 +79,29 @@ export const actions: Actions = {
 			? new Date(parsedExp).toISOString()
 			: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
 
-		await setSessionCookie(cookies, url, {
-			v: 1,
-			token,
-			admin: {
-				id: pickStr(profile, 'Id', 'id') || emailAddress,
-				email: pickStr(profile, 'EmailAddress', 'Email', 'email') || emailAddress,
-				firstName: pickStr(profile, 'Firstname', 'firstname') || 'Admin',
-				surname: pickStr(profile, 'Surname', 'surname') || '',
-				phoneNumber: pickStr(profile, 'PhoneNumber', 'phoneNumber') || undefined,
-				roles,
-				isAdmin: true,
-				expiresAt
-			}
-		});
+		try {
+			await setSessionCookie(cookies, url, {
+				v: 1,
+				token,
+				admin: {
+					id: pickStr(profile, 'Id', 'id') || emailAddress,
+					email: pickStr(profile, 'EmailAddress', 'Email', 'email') || emailAddress,
+					firstName: pickStr(profile, 'Firstname', 'firstname') || 'Admin',
+					surname: pickStr(profile, 'Surname', 'surname') || '',
+					phoneNumber: pickStr(profile, 'PhoneNumber', 'phoneNumber') || undefined,
+					roles,
+					isAdmin: true,
+					expiresAt
+				}
+			});
+		} catch (err) {
+			console.error('[login] failed to create session cookie:', err);
+			const message =
+				err instanceof Error && err.message.includes('SESSION_SECRET')
+					? 'Server configuration incomplete: SESSION_SECRET is not set on this deployment. Add it in Vercel Environment Variables and redeploy.'
+					: 'Unable to start admin session. Please try again.';
+			return fail(500, { emailAddress, error: message });
+		}
 
 		const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
 		throw redirect(303, safeNext);

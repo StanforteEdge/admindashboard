@@ -17,7 +17,11 @@ export class FacityApiError extends Error {
 }
 
 export function getApiBaseUrl(): string {
-	return (FACITY_API_BASE_URL || 'https://testapi.facity.app').replace(/\/+$/, '');
+	return (
+		FACITY_API_BASE_URL ||
+		process.env.FACITY_API_BASE_URL?.trim() ||
+		'https://testapi.facity.app'
+	).replace(/\/+$/, '');
 }
 
 export function requireAdmin(): { admin: AdminSessionUser; token: string; event: RequestEvent } {
